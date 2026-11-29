@@ -17,6 +17,8 @@
 #include "veyra/engine/LiveGpuScheduler.h"
 #include "veyra/engine/LivePresentationResetPolicy.h"
 #include "veyra/engine/TimingWindow.h"
+#include "veyra/engine/PushLiveTiming.h"
+#include "veyra/engine/PushCapBinds.h"
 #include "veyra/engine/FrameFlowWindow.h"
 #include "veyra/engine/ProviderSubmissionCounter.h"
 #include "veyra/engine/AutoNrController.h"
@@ -1273,7 +1275,9 @@ void EngineController::run(HWND window,std::wstring path,PlayerOptions options,s
             graph->recordGpuTimings();presenter.recordGpuTimings();
             struct LiveStats {uint64_t submitted=0,expired=0;double waitMs=0,presentMs=0,readyMs=0,ageMs=0,fps=0,ageP95=0,waitP95=0,presentP95=0,readyP95=0;diagnostics::GpuSample blit;};
             LiveStats liveStats;std::deque<int64_t> liveSubmissions;
-            TimingWindow liveAges,liveWaits,liveReady;
+            // Recent seconds only (PushLiveTiming.h): without a time limit 1200 samples held a start-up
+            // transient in the per-second capture-timing p95 for 40 s.
+            TimingWindow liveAges{kPushLiveTimingWindow},liveWaits{kPushLiveTimingWindow},liveReady{kPushLiveTimingWindow};
             TimingWindow livePresent{std::chrono::seconds(1)};
             TimingWindow livePresentGpu{std::chrono::seconds(1)};
             FgRecoveryBudget fgBudget;uint64_t fgBudgetRevision=options.settings.revision;
@@ -3342,7 +3346,10 @@ void EngineController::run(HWND window,std::wstring path,PlayerOptions options,s
                                 auto due=mediaDeadline;
                                 if(presentationEffective.outputRate==OutputRateMode::Custom){
                                     capInterval=std::max<int64_t>(1,int64_t(10000000.0/presentationEffective.customFps));
-                                    due=std::max(due,cadence.rateDue(optionalNow,capInterval));
+                                    // A cap the frames never pass is no cap (PushCapBinds.h): its grid only
+                                    // held every frame to the phase of the session's first present.
+                                    if(!pushOutputCapBinds(interval,capInterval))capInterval=0;
+                                    else due=std::max(due,cadence.rateDue(optionalNow,capInterval));
                                 }
                                 // The cap selects displayed candidates, never
                                 // changes processing/FG history or media time.
