@@ -37,7 +37,7 @@ foreach ($gpu in 'NVIDIA', 'AMD') {
 
 $name = "PushFPS-$Version-win64"
 # The exact source of this build: its release tag, else the commit CI built, else the main branch.
-$sourceRef = if ($Version -match '^\d+\.\d+\.\d+$') { "v$Version" } elseif ($env:GITHUB_SHA) { $env:GITHUB_SHA } else { 'main' }
+$sourceRef = if ($Version -match '^\d+\.\d+\.\d+(\.\d+)?$') { "v$Version" } elseif ($env:GITHUB_SHA) { $env:GITHUB_SHA } else { 'main' }
 $stage = Join-Path $OutDir $name
 $files = Join-Path $stage 'PushFPS-files'
 if (Test-Path $stage) { Remove-Item $stage -Recurse -Force }
@@ -101,7 +101,7 @@ Copy-Item (Join-Path $PSScriptRoot 'Install-PushFPS.cmd') $stage
 # Where the installer puts this build (Install-PushFPS.ps1): a release in the usual folder, a test build beside it.
 $installsTo = 'installs PushFPS to %LOCALAPPDATA%\Programs\PushFPS with Start menu and desktop shortcuts.'
 $removeBy = 'or delete %LOCALAPPDATA%\Programs\PushFPS and the PushFPS shortcuts.'
-if ($Version -notmatch '^\d+\.\d+\.\d+$') {
+if ($Version -notmatch '^\d+\.\d+\.\d+(\.\d+)?$') {
     $installsTo = 'installs this test build to %LOCALAPPDATA%\Programs\PushFPS-test with shortcuts of its own ("PushFPS test"). The PushFPS you have is not changed; the test build starts with a copy of its settings.'
     $removeBy = 'or delete %LOCALAPPDATA%\Programs\PushFPS-test and the "PushFPS test" shortcuts.'
 }

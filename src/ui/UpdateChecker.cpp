@@ -20,10 +20,15 @@ namespace veyra::ui {
 namespace {
 constexpr qsizetype maxBody = 128 * 1024;
 QVersionNumber versionNumber(const QString& text, bool local) {
-    static const QRegularExpression stable(QStringLiteral("^v?([0-9]+\\.[0-9]+\\.[0-9]+)$"));
-    static const QRegularExpression installed(QStringLiteral("^v?([0-9]+\\.[0-9]+\\.[0-9]+)(?:\\.0)?(?:-[A-Za-z0-9.-]+)?$"));
+    static const QRegularExpression stable(QStringLiteral("^v?([0-9]+\\.[0-9]+\\.[0-9]+(?:\\.[0-9]+)?)$"));
+    static const QRegularExpression installed(QStringLiteral("^v?([0-9]+\\.[0-9]+\\.[0-9]+(?:\\.[0-9]+)?)(?:-[A-Za-z0-9.-]+)?$"));
     const auto match = (local ? installed : stable).match(text);
-    return match.hasMatch() ? QVersionNumber::fromString(match.captured(1)) : QVersionNumber{};
+    if (!match.hasMatch()) return {};
+    // X.Y.Z, or X.Y.Z.N for eumarcodev/PushFPS's own releases (the release it is built on plus its own
+    // number). X.Y.Z.0 is X.Y.Z (2.0.7.0 was a build's own version once).
+    QVersionNumber v = QVersionNumber::fromString(match.captured(1));
+    if (v.segmentCount() == 4 && v.segmentAt(3) == 0) v = QVersionNumber(v.majorVersion(), v.minorVersion(), v.microVersion());
+    return v;
 }
 }
 UpdateChecker::UpdateChecker(QString currentVersion, QObject* parent, QUrl endpoint, int timeoutMs)
@@ -117,7 +122,7 @@ void UpdateChecker::finish() {
         if (error.error != QJsonParseError::NoError || !document.isObject()
             || !obj.value(QStringLiteral("draft")).isBool() || obj.value(QStringLiteral("draft")).toBool()
             || !obj.value(QStringLiteral("prerelease")).isBool() || obj.value(QStringLiteral("prerelease")).toBool()
-            || local.segmentCount() != 3 || remote.segmentCount() != 3 || !validUrl) {
+            || local.segmentCount() < 3 || remote.segmentCount() < 3 || !validUrl) {
             failure_ = QStringLiteral("invalid-release");
         } else {
             // Signed assets (checked again after download against the signed list). Kept for the installed

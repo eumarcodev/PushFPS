@@ -91,6 +91,11 @@ private slots:
         QVERIFY(!updatePackageIn("deadbeef  PushFPS-1.0.0-win64.zip\n").has_value());
         QVERIFY(!updatePackageIn(QByteArray(64, 'a') + "  PushFPS-1.0.0-beta-win64.zip\n").has_value());
         QVERIFY(updatePackageIn(QByteArray(64, 'A') + " *PushFPS-1.2.3-win64.zip\r\n").has_value());
+        // eumarcodev/PushFPS's own releases: a fourth part on the release they are built on.
+        const auto fork = updatePackageIn(QByteArray(64, 'b') + "  PushFPS-4.5.9.1-win64.zip\n");
+        QVERIFY(fork.has_value());
+        QCOMPARE(fork->version, QVersionNumber({4, 5, 9, 1}));
+        QVERIFY(!updatePackageIn(QByteArray(64, 'b') + "  PushFPS-4.5.9.1.1-win64.zip\n").has_value());
     }
     void installRecord() {
         auto rec = parseInstalledVersionFile("PushFPS 3.2.0\r\nRuntime: Veyra-2.1.6-NVIDIA-win64-portable.zip from https://x\r\nRuntime SHA-256: ab\r\n");
@@ -102,6 +107,7 @@ private slots:
         QVERIFY(!rec->extras);
         QVERIFY(!parseInstalledVersionFile("hello").has_value());
         QCOMPARE(parseInstalledVersionFile("PushFPS 3.1.4\nRuntime: Veyra-2.1.9-NVIDIA-win64-portable.zip from x\n")->version, QVersionNumber(3, 1, 4));
+        QCOMPARE(parseInstalledVersionFile("PushFPS 4.5.9.1\nRuntime: Veyra-2.2.1-AMD-win64-portable.zip from x\n")->version, QVersionNumber({4, 5, 9, 1}));
     }
     // 3.1.3 and 3.1.4 report "2.1.9" (Veyra's version) as their own: the installer's record decides, so an
     // installed release is not offered again.
@@ -109,7 +115,7 @@ private slots:
         Server server;
         server.files["/latest"] = QJsonDocument(QJsonObject{
             {"tag_name", "v3.1.4"}, {"draft", false}, {"prerelease", false},
-            {"html_url", "https://github.com/DosukaSOL/PushFPS/releases/tag/v3.1.4"}, {"assets", QJsonArray{}}}).toJson();
+            {"html_url", "https://github.com/eumarcodev/PushFPS/releases/tag/v3.1.4"}, {"assets", QJsonArray{}}}).toJson();
         QTemporaryDir install;
         QFile rec(install.filePath("PushFPS-VERSION.txt"));
         QVERIFY(rec.open(QIODevice::WriteOnly));
@@ -136,11 +142,11 @@ private slots:
     void installFlow() {
         QFETCH(bool, tamperZip); QFETCH(bool, tamperSig); QFETCH(QString, result);
         Server server;
-        const QByteArray dl = "/DosukaSOL/PushFPS/releases/download/v9.9.9/";
+        const QByteArray dl = "/eumarcodev/PushFPS/releases/download/v9.9.9/";
         auto asset = [&](const char* name) { return QJsonObject{{"name", name}, {"browser_download_url", QString::fromLatin1(server.base() + dl + name)}}; };
         server.files["/latest"] = QJsonDocument(QJsonObject{
             {"tag_name", "v9.9.9"}, {"draft", false}, {"prerelease", false},
-            {"html_url", "https://github.com/DosukaSOL/PushFPS/releases/tag/v9.9.9"},
+            {"html_url", "https://github.com/eumarcodev/PushFPS/releases/tag/v9.9.9"},
             {"assets", QJsonArray{asset("SHA256SUMS.txt"), asset("SHA256SUMS.txt.sig"), asset("PushFPS-9.9.9-win64.zip"),
                                   QJsonObject{{"name", "PushFPS-9.9.9-win64.zip"}, {"browser_download_url", "https://evil.example/PushFPS-9.9.9-win64.zip"}}}}}).toJson();
         server.files[dl + "SHA256SUMS.txt"] = fixture("SHA256SUMS.txt");
@@ -189,11 +195,11 @@ private slots:
     // read first (no earlier check), the same signed path, no update offered, the installer told Yes.
     void extrasRepeatTheInstalledVersion() {
         Server server;
-        const QByteArray dl = "/DosukaSOL/PushFPS/releases/download/v9.9.9/";
+        const QByteArray dl = "/eumarcodev/PushFPS/releases/download/v9.9.9/";
         auto asset = [&](const char* name) { return QJsonObject{{"name", name}, {"browser_download_url", QString::fromLatin1(server.base() + dl + name)}}; };
         server.files["/latest"] = QJsonDocument(QJsonObject{
             {"tag_name", "v9.9.9"}, {"draft", false}, {"prerelease", false},
-            {"html_url", "https://github.com/DosukaSOL/PushFPS/releases/tag/v9.9.9"},
+            {"html_url", "https://github.com/eumarcodev/PushFPS/releases/tag/v9.9.9"},
             {"assets", QJsonArray{asset("SHA256SUMS.txt"), asset("SHA256SUMS.txt.sig"), asset("PushFPS-9.9.9-win64.zip")}}}).toJson();
         server.files[dl + "SHA256SUMS.txt"] = fixture("SHA256SUMS.txt");
         server.files[dl + "SHA256SUMS.txt.sig"] = fixture("SHA256SUMS.txt.sig");
@@ -230,7 +236,7 @@ private slots:
         Server server;
         server.files["/latest"] = QJsonDocument(QJsonObject{
             {"tag_name", "v9.9.9"}, {"draft", false}, {"prerelease", false},
-            {"html_url", "https://github.com/DosukaSOL/PushFPS/releases/tag/v9.9.9"}, {"assets", QJsonArray{}}}).toJson();
+            {"html_url", "https://github.com/eumarcodev/PushFPS/releases/tag/v9.9.9"}, {"assets", QJsonArray{}}}).toJson();
         QTemporaryDir install;
         QFile rec(install.filePath("PushFPS-VERSION.txt"));
         QVERIFY(rec.open(QIODevice::WriteOnly));

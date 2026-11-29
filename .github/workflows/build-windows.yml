@@ -85,7 +85,7 @@ jobs:
           RELEASE_TAG: ${{ inputs.release_tag }}
         run: |
           $tag = $env:RELEASE_TAG
-          if ($tag -and $tag -notmatch '^v\d+\.\d+\.\d+$') { throw "release_tag must look like v2.1.5" }
+          if ($tag -and $tag -notmatch '^v\d+\.\d+\.\d+(\.\d+)?$') { throw "release_tag must look like v2.1.5 or v2.1.5.1" }
           if ($tag) { $v = $tag.TrimStart('v') }
           elseif ($env:GITHUB_REF -like 'refs/tags/v*') { $v = $env:GITHUB_REF_NAME.TrimStart('v') }
           else { $v = "2.1.5-pushfps.$env:GITHUB_RUN_NUMBER" }
@@ -755,7 +755,7 @@ jobs:
           # $OwnFolder; 23 November 2026: a private test build, double-clicked, replaced the owner's own PushFPS).
           # Run the way a double click runs it, with no folder named: its own folder, its own shortcuts, a copy of
           # the settings, and the installed PushFPS's folder exactly as it was. A release build keeps the default.
-          if ($env:PUSHFPS_VERSION -notmatch '^\d+\.\d+\.\d+$') {
+          if ($env:PUSHFPS_VERSION -notmatch '^\d+\.\d+\.\d+(\.\d+)?$') {
             $main = "$env:LOCALAPPDATA\Programs\PushFPS"; $own = "$env:LOCALAPPDATA\Programs\PushFPS-test"
             if ((Test-Path $main) -or (Test-Path $own)) { throw 'the runner already has a PushFPS folder: this test would not be its own' }
             $desk = [Environment]::GetFolderPath('Desktop'); $menu = [Environment]::GetFolderPath('Programs')
