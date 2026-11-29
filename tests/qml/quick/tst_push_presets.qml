@@ -9,7 +9,9 @@ import "../qml/Veyra/PushGamePresets.js" as Presets
 Item {
     id: root
     width: 900; height: 1000
-    Item { id: host; anchors.fill: parent; property string dialog: "games"; function close() { dialog = "" } }
+    Item { id: host; anchors.fill: parent; property string dialog: "games"; function close() { dialog = "" }
+           property var quickAsked: []
+           function requestQuickSetup(what) { quickAsked = quickAsked.concat([what]) } }
     PushGamePresetsDialog { id: games; dialogHost: host }
     PushLatencyBadge { id: badge; x: 10; y: 10 }
     // The same readout the way the main window places it: over a picture's rectangle, where it can be dragged.
@@ -35,6 +37,8 @@ Item {
             games.selectedName = "GTA VI"
             veyra.fgAdaptive = false; veyra.contentRate = 0
             veyra.fgMultiplierChoices = [{id:"1"},{id:"2"},{id:"3"},{id:"4"}]
+            veyra.captureFps = 0
+            host.quickAsked = []
         }
         function cleanup() { init() }
 
@@ -59,6 +63,42 @@ Item {
             compare(veyra.contentRate, 1, "which needs the measured game frame rate")
             verify(games.message.indexOf("GTA VI") >= 0)
             verify(!games.messageError)
+        }
+        // One click reaches what GTA VI on a PS5 was played best with: FSR stops at 2X, the capture is 60 Hz.
+        function test_gta_vi_in_one_click_with_frame_generation_that_only_doubles() {
+            veyra.fgMultiplierChoices = [{id:"1"},{id:"2"}]
+            veyra.captureFps = 60.01
+            games.apply(games.selected)
+            verify(veyra.fgEnabled, "frame generation on")
+            compare(veyra.fgMultiplier, 2)
+            verify(!veyra.fgAdaptive, "only 2X: no adaptive multiplier")
+            compare(veyra.contentRate, 5, "60->30 for a 30 FPS game in a 60 Hz capture")
+            compare(host.quickAsked, ["upscale", "lowestLatency"], "quick setup upscales and turns on Lowest latency")
+            compare(veyra.lastRegions.length, 3)
+            // Not a 60 Hz capture: automatic duplicate removal, never 60->30.
+            veyra.contentRate = 0; veyra.captureFps = 50
+            games.apply(games.selected)
+            compare(veyra.contentRate, 1)
+            // The adaptive multiplier needs the measured rate: automatic removal there too.
+            veyra.fgMultiplierChoices = [{id:"1"},{id:"2"},{id:"3"},{id:"4"}]
+            veyra.contentRate = 0; veyra.captureFps = 60
+            games.apply(games.selected)
+            verify(veyra.fgAdaptive)
+            compare(veyra.contentRate, 1)
+        }
+        function test_a_preset_that_turns_frame_generation_on_removes_duplicates() {
+            games.selectedName = "Open world · minimap bottom left"
+            games.apply(games.selected)
+            verify(veyra.fgEnabled)
+            compare(veyra.contentRate, 1, "never generated between repeated pictures")
+            compare(host.quickAsked, [], "a preset without the extras asks quick setup for nothing")
+        }
+        function test_one_click_extras_survive_a_share_code() {
+            const gta = Presets.builtIn[0]
+            const back = Presets.decode(Presets.encode(gta, Qt.btoa), Qt.atob)
+            verify(back.halfRate && back.upscale && back.lowestLatency)
+            const plain = Presets.decode(Presets.encode(Presets.builtIn[1], Qt.btoa), Qt.atob)
+            verify(!plain.halfRate && !plain.upscale && !plain.lowestLatency)
         }
         function test_apply_without_hud_protection() {
             games.protectHud = false

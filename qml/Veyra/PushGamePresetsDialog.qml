@@ -87,6 +87,10 @@ DialogLayer {
     function writeMine(list) { return veyra.setPreference("pushGamePresets", JSON.stringify(list.slice(0, 100))) }
 
     // --- apply ---------------------------------------------------------------
+    // What quick setup does itself (DialogHost.requestQuickSetup -> HomePage.quickSetupAction).
+    function quickSetup(what) {
+        if (games.dialogHost && typeof games.dialogHost.requestQuickSetup === "function") games.dialogHost.requestQuickSetup(what)
+    }
     function targetFps(id, refresh) { return id === "120" ? 120 : id === "90" ? 90 : id === "60" ? 60 : id === "monitor" ? refresh : 0 }
     function multiplierFor(fps, gameFps) {
         const offered = (veyra.fgMultiplierChoices || []).map(o => parseInt(o.id)).filter(m => m >= 2).sort((a, b) => a - b)
@@ -120,6 +124,7 @@ DialogLayer {
                 if (fps <= p.fps + 0.5 || m < 2) veyra.fgEnabled = false
                 else {
                     veyra.fgMultiplier = m
+                    veyra.fgEnabled = true   // a multiplier above 1 already switches it on; said, so it is plain
                     if (!veyra.presentationOwned) {
                         if (target === "monitor") veyra.outputRateMode = 1
                         else { veyra.outputCustomFps = fps; veyra.outputRateMode = 2 }
@@ -127,11 +132,23 @@ DialogLayer {
                 }
             }
         }
+        // Frame generation turned on by a preset never works between repeated pictures (a 30 FPS game in a 60 Hz
+        // signal is AABBCC): duplicates are removed first, as quick setup's target does. "60->30" only for a
+        // 30 FPS game in a 60 Hz capture with a fixed multiplier (the adaptive one needs the measured rate).
+        const halfRate = p.halfRate === true && p.fps === 30 && !adaptive && Math.abs(Number(veyra.captureFps || 0) - 60) < 1.5
+        if (veyra.fgEnabled === true) {
+            if (halfRate) veyra.contentRate = 5
+            else if (Number(veyra.contentRate) === 0) veyra.contentRate = 1
+        }
+        // Upscaling and Lowest latency are quick setup's own (its rules for which upscaler and when it gains).
+        if (p.upscale === true) games.quickSetup("upscale")
+        if (p.lowestLatency === true) games.quickSetup("lowestLatency")
         const regions = games.protectHud ? p.regions : []
         if (!veyra.pushSetExclusionRegions(regions, p.feather)) { games.say(qsTr("HUD 保护区域没有应用"), true); return }
         games.say(regions.length > 0 ? qsTr("已应用「%1」，%2 个 HUD 区域受保护。可在专业模式 → 画质 → 全效果剔除 中微调").arg(games.labelFor(p)).arg(regions.length)
                                      : qsTr("已应用「%1」").arg(games.labelFor(p)), false)
-        veyra.logUi("push-presets", "apply " + p.name + " regions=" + regions.length + " target=" + target + " adaptive=" + adaptive)
+        veyra.logUi("push-presets", "apply " + p.name + " regions=" + regions.length + " target=" + target + " adaptive=" + adaptive
+            + " contentRate=" + veyra.contentRate + " upscale=" + (p.upscale === true) + " lowestLatency=" + (p.lowestLatency === true))
     }
 
     // --- your own ------------------------------------------------------------
@@ -141,7 +158,11 @@ DialogLayer {
         const target = !veyra.fgEnabled ? "off" : veyra.outputRateMode === 1 ? "monitor"
                      : Math.abs(veyra.outputCustomFps - 120) < 0.5 ? "120" : Math.abs(veyra.outputCustomFps - 90) < 0.5 ? "90"
                      : Math.abs(veyra.outputCustomFps - 60) < 0.5 ? "60" : "auto"
+        let lowest = false
+        try { lowest = JSON.parse(String(veyra.preferences.pushLowestLatency || "{}")).on === true } catch (e) { lowest = false }
         return Presets.sanitize({ name: name, fps: Number(veyra.preferences.pushGameFps || 30), target: target,
+                                  halfRate: veyra.fgEnabled === true && Number(veyra.contentRate) === 5,
+                                  upscale: veyra.srEnabled === true, lowestLatency: lowest,
                                   feather: ex.feather !== undefined ? ex.feather : 6, regions: regions,
                                   adaptive: veyra.fgEnabled && veyra.fgAdaptive === true,
                                   console: String(veyra.preferences.pushConsole || ""),

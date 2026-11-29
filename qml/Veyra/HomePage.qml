@@ -89,6 +89,11 @@ VPage {
     readonly property alias sourceViewport: content
     // Whether this PC offers what a step is about (a step for something that is not there is left out).
     function tourOffers(what) { return quickSetup.tourItem(what) !== null }
+    // A game preset's one-click extras, done by quick setup's own functions and rules.
+    function quickSetupAction(what) {
+        if (what === "upscale") { if (quickSetup.upscalePossible && quickSetup.upscaleGains && !quickSetup.upscaleOn) quickSetup.setUpscale(true) }
+        else if (what === "lowestLatency") { if (!quickSetup.lowestLatency) quickSetup.setLowestLatency(true) }
+    }
     function tourTarget(key) {
         const item = key === "capture" ? captureCard : quickSetup.tourItem(key)
         return item ? { item: item, viewport: root.threePane ? (key === "capture" ? leftFlick : key === "tools" ? midFlick : rightFlick) : content } : null

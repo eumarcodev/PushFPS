@@ -54,6 +54,8 @@ Item {
     signal startScreenCrop()
     // PushFPS redesign: the Appearance panel asks for Settings -> Appearance.
     signal requestAppearanceSettings()
+    // PushFPS: a game preset asks quick setup for what quick setup does itself ("upscale", "lowestLatency").
+    signal requestQuickSetup(string what)
 
     CaptureGuideDialog { id: captureGuide }
 

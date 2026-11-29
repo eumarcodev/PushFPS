@@ -139,6 +139,7 @@ QtObject {
     property real outputCustomFps: 0
     property bool presentationOwned: false
     property real displayRefreshHz: 240
+    property real captureFps: 0
     property bool nrAnyEnabled: false
     property bool hasCaptureSession: false
     property var presets: []
