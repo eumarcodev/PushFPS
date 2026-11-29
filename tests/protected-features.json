@@ -2547,6 +2547,27 @@
     }
    ],
    "needs_hardware": "a capture card with 30 FPS content, frame generation at 2X and a 60 FPS target: per-frame ages in the verbose log"
+  },
+  {
+   "id": "F96",
+   "what": "A game preset that turns frame generation on removes duplicates first, and GTA VI's preset reaches in one click what it was played best with: 60->30 for a 30 FPS game in a 60 Hz capture with a fixed multiplier, upscaling to the screen and Lowest latency through quick setup's own functions; the extras survive a share code",
+   "guards": [
+    {
+     "file": "tests/qml/quick/tst_push_presets.qml",
+     "ci": "tst_push_presets",
+     "contains": "function test_gta_vi_in_one_click_with_frame_generation_that_only_doubles()"
+    },
+    {
+     "file": "tests/qml/quick/tst_push_presets.qml",
+     "ci": "tst_push_presets",
+     "contains": "function test_a_preset_that_turns_frame_generation_on_removes_duplicates()"
+    },
+    {
+     "file": "qml/Veyra/Main.qml",
+     "contains": "onRequestQuickSetup: what => homePage.quickSetupAction(what)"
+    }
+   ],
+   "needs_hardware": "a capture card at 60 Hz with a 30 FPS game, AMD FSR frame generation (2X only)"
   }
  ]
 }

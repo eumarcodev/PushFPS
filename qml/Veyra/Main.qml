@@ -465,6 +465,7 @@ Window {
         anchors.fill: parent
         // PushFPS redesign: the Appearance panel's way to the full settings.
         onRequestAppearanceSettings: { dialogs.close(); settingsPage.section = "look"; root.goPage("set") }
+        onRequestQuickSetup: what => homePage.quickSetupAction(what)
         onboardingActive: root.onboardingActive
         // The dialogs open the source through the bridge; show the picture.
         onStartPs5: if (root.page === "home") root.goPage("min")

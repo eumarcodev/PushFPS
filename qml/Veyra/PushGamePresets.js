@@ -21,7 +21,10 @@ var builtIn = [
     // minimap bottom left (a rounded rectangle while driving; parts of the HUD fade out when unused).
     // The exact edges are NOT measured from the game. 30 FPS on every console, and the base PS5 dips
     // below it in busy scenes (Digital Foundry's review), so the adaptive multiplier is on.
-    { id: "gta6", name: "GTA VI", fps: 30, target: "auto", feather: 6, adaptive: true,
+    // One click also sets what GTA VI on a PS5 was played best with (eumarcodev/PushFPS, 29 November 2026, FSR 4
+    // at 2X into a 60 Hz capture): "60->30" where the capture is 60 Hz and the multiplier is fixed, upscaling to
+    // the screen when the picture is smaller, and Lowest latency (full screen, the short queue).
+    { id: "gta6", name: "GTA VI", fps: 30, target: "auto", feather: 6, adaptive: true, halfRate: true, upscale: true, lowestLatency: true,
       note: "Minimap bottom left, health and focus bars top left, weapon, wanted level and cash top right (from Rockstar's pre-release footage). The edges are estimates; check them with Adjust HUD areas once you play. The frame rate dips on the base PS5, so the adaptive multiplier is on.",
       regions: [ { left: 0.012, top: 0.72, right: 0.19, bottom: 0.97, ellipse: false },
                  { left: 0.80, top: 0.02, right: 0.99, bottom: 0.14, ellipse: false },
@@ -138,6 +141,11 @@ function sanitize(p) {
         note: String(p.note || "").slice(0, 200),
         console: consoleIds.indexOf(p.console) >= 0 ? p.console : "",
         adaptive: p.adaptive === true,
+        // One-click extras (PushGamePresetsDialog.apply): "60->30" for a 30 FPS game in a 60 Hz capture, upscaling
+        // to the screen, Lowest latency. A preset or code without them leaves those settings alone.
+        halfRate: p.halfRate === true,
+        upscale: p.upscale === true,
+        lowestLatency: p.lowestLatency === true,
         regions: regions
     }
 }
@@ -150,6 +158,7 @@ function encode(p, btoa) {
     if (!s) return ""
     var compact = { v: 1, name: s.name, fps: s.fps, target: s.target, feather: s.feather, note: s.note,
                     console: s.console || undefined, adaptive: s.adaptive || undefined,
+                    halfRate: s.halfRate || undefined, upscale: s.upscale || undefined, lowestLatency: s.lowestLatency || undefined,
                     regions: s.regions.map(function (r) {
                         return { l: round3(r.left), t: round3(r.top), r: round3(r.right), b: round3(r.bottom), e: r.ellipse } }) }
     return kCodePrefix + btoa(unescape(encodeURIComponent(JSON.stringify(compact))))
