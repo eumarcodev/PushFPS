@@ -63,7 +63,7 @@ $filesDir = Join-Path $here 'PushFPS-files'
 # folder is named it goes into a folder of its own; its shortcuts have their own name whatever the folder; and
 # in its own folder it starts with a copy of the installed PushFPS's settings, which is only read.
 # (23 November 2026: a private test build, double-clicked, replaced the owner's own PushFPS.)
-$TestBuild = $PushFpsVersion -notmatch '^\d+\.\d+\.\d+$'
+$TestBuild = $PushFpsVersion -notmatch '^\d+\.\d+\.\d+(\.\d+)?$'
 $MainDir = Join-Path $env:LOCALAPPDATA 'Programs\PushFPS'
 $OwnFolder = $TestBuild -and -not $PSBoundParameters.ContainsKey('InstallDir')
 if ($OwnFolder) { $InstallDir = Join-Path $env:LOCALAPPDATA 'Programs\PushFPS-test' }

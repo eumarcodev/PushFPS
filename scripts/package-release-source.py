@@ -21,7 +21,7 @@ def main():
     parser.add_argument('--temp', type=Path, required=True)
     parser.add_argument('--dependency-directory', type=Path, required=True)
     args = parser.parse_args()
-    if not re.fullmatch(r'\d+\.\d+\.\d+', args.version):
+    if not re.fullmatch(r'\d+\.\d+\.\d+(\.\d+)?', args.version):
         raise ValueError('Invalid version')
     def git(*argv):
         return subprocess.check_output(['git', '-C', str(args.root), *argv]).decode().strip()

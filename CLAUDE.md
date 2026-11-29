@@ -272,6 +272,17 @@ and edits would conflict on every merge.
 - **4.3.0 (22 November 2026).** Build 45048232839 on `main` (compiled by MSVC; every unit, graphics and QML test passed on the software renderer; the install test started the program), published as a full release with the signature verified (`577459c277946711`); `build-portable.yml` 45053028488 attached the Linux and macOS packages. The redesign was seen in screenshots of that package and in no test of the main window; no one had run it on a PC with a graphics card when it went out. (Connecting from the new home page went to Professional mode until 4.3.1, and the README's and the website's screenshots showed the design before until then.)
 - **4.2.2 was never released by itself.** Its two fixes (rows marked 4.2.2 in the table above) were collected on
   `hotfix/4.2.2` and went out in 4.3.0 with the redesign; there is no tag `v4.2.2` and no notes file for it.
+- **eumarcodev/PushFPS releases itself (29 November 2026).** Its versions are the PushFPS release it is
+  built on plus a fourth number of its own (`v4.5.9.1`, `v4.5.9.2`; after a merge of 4.6.0, `v4.6.0.1`):
+  the updater, the signed checksum list, the installer's record, `make-release.ps1` and the release
+  workflows accept `X.Y.Z` and `X.Y.Z.N` (a fourth `0` is `X.Y.Z`; five parts are refused), and the
+  installer treats both as a release. `Brand.h`'s release links (`kReleasesUrl`, `kLatestReleaseApi`,
+  `kReleaseTagPathPrefix`, `kReleaseDownloadPathPrefix`) and `kUpdatePublicKeyPem` are the fork's (RSA-3072,
+  fingerprint 18d2cf8afdd14cd9, private half only in the fork's secret `UPDATE_SIGNING_KEY`; a new key
+  means a build with the new public half before anything signed with it is installed); the project page,
+  issues, website and credits stay DosukaSOL's. **Never offer these to DosukaSOL/PushFPS**: a pull request
+  for upstream is made from upstream's main without this commit. Release notes in
+  `packaging/release-notes/vX.Y.Z.N.md`.
 - Releases: push a tag `vX.Y.Z` or dispatch with `-f release_tag=vX.Y.Z` (stable numbers only: the
   in-app update checker ignores other tags). **Every release is a full (latest) release, never a
   pre-release** (the owner's standing instruction, November 2026); `full_release` defaults to true. The

@@ -12,7 +12,7 @@ using veyra::ui::UpdateChecker;
 namespace {
 QByteArray release(QString tag = QStringLiteral("v2.0.8"), bool prerelease = false, bool draft = false,
                    QString url = {}) {
-    if (url.isEmpty()) url = QStringLiteral("https://github.com/DosukaSOL/PushFPS/releases/tag/") + tag;
+    if (url.isEmpty()) url = QStringLiteral("https://github.com/eumarcodev/PushFPS/releases/tag/") + tag;
     return QJsonDocument(QJsonObject{{"tag_name", tag}, {"draft", draft}, {"prerelease", prerelease},
                                     {"html_url", url}}).toJson();
 }
@@ -58,6 +58,14 @@ private slots:
         QTest::newRow("numeric-9-below-10") << QStringLiteral("2.0.10") << release("v2.0.9") << 200 << QStringLiteral("current");
         QTest::newRow("major") << QStringLiteral("2.99.99") << release("v3.0.0") << 200 << QStringLiteral("available");
         QTest::newRow("four-component-local") << QStringLiteral("2.0.7.0") << release() << 200 << QStringLiteral("available");
+        // eumarcodev/PushFPS's own releases add a fourth part to the release they are built on (4.5.9.1).
+        QTest::newRow("fork-over-local-build") << QStringLiteral("4.5.9-fork.351532f8") << release("v4.5.9.1") << 200 << QStringLiteral("available");
+        QTest::newRow("fork-same") << QStringLiteral("4.5.9.1") << release("v4.5.9.1") << 200 << QStringLiteral("current");
+        QTest::newRow("fork-next") << QStringLiteral("4.5.9.1") << release("v4.5.9.2") << 200 << QStringLiteral("available");
+        QTest::newRow("fork-new-base") << QStringLiteral("4.5.9.3") << release("v4.6.0.1") << 200 << QStringLiteral("available");
+        QTest::newRow("fork-base-not-newer") << QStringLiteral("4.5.9.2") << release("v4.5.9") << 200 << QStringLiteral("current");
+        QTest::newRow("fork-zero-is-base") << QStringLiteral("4.5.9") << release("v4.5.9.0") << 200 << QStringLiteral("current");
+        QTest::newRow("five-parts") << QStringLiteral("4.5.9") << release("v4.5.9.1.1") << 200 << QStringLiteral("invalid-release");
         QTest::newRow("draft") << QStringLiteral("2.0.7") << release("v2.0.8", false, true) << 200 << QStringLiteral("invalid-release");
         QTest::newRow("prerelease") << QStringLiteral("2.0.7") << release("v2.0.8", true) << 200 << QStringLiteral("invalid-release");
         QTest::newRow("beta-tag") << QStringLiteral("2.0.7") << release("v2.0.8-beta") << 200 << QStringLiteral("invalid-release");
@@ -67,7 +75,7 @@ private slots:
         QTest::newRow("missing-fields") << QStringLiteral("2.0.7") << QByteArray("{\"tag_name\":\"v2.0.8\"}") << 200 << QStringLiteral("invalid-release");
         QTest::newRow("untrusted-link") << QStringLiteral("2.0.7") << release("v2.0.8", false, false, "https://example.com/update") << 200 << QStringLiteral("invalid-release");
         QTest::newRow("other-repo") << QStringLiteral("2.0.7") << release("v2.0.8", false, false, "https://github.com/other/repo/releases/tag/v2.0.8") << 200 << QStringLiteral("invalid-release");
-        QTest::newRow("mismatched-tag") << QStringLiteral("2.0.7") << release("v2.0.8", false, false, "https://github.com/DosukaSOL/PushFPS/releases/tag/v2.0.9") << 200 << QStringLiteral("invalid-release");
+        QTest::newRow("mismatched-tag") << QStringLiteral("2.0.7") << release("v2.0.8", false, false, "https://github.com/eumarcodev/PushFPS/releases/tag/v2.0.9") << 200 << QStringLiteral("invalid-release");
         QTest::newRow("overflow") << QStringLiteral("2.0.7") << release("v2.0.2147483648") << 200 << QStringLiteral("invalid-release");
         QTest::newRow("unknown-local") << QStringLiteral("dev") << release() << 200 << QStringLiteral("invalid-release");
         QTest::newRow("404") << QStringLiteral("2.0.7") << release() << 404 << QStringLiteral("http-404-network-203");

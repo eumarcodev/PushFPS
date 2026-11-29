@@ -14,28 +14,32 @@ inline constexpr const wchar_t* kProductNameW = L"PushFPS";
 
 // GitHub repository that publishes PushFPS releases. The update checker only accepts a release
 // page under kReleaseTagPathPrefix, so these must match the repository's exact owner/name case.
+// eumarcodev/PushFPS updates itself from its own releases (versions X.Y.Z.N: the release it is built
+// on plus its own number); the project page and issues stay DosukaSOL/PushFPS's.
 inline constexpr const char* kRepositoryUrl = "https://github.com/DosukaSOL/PushFPS";
 inline constexpr const char* kIssuesUrl = "https://github.com/DosukaSOL/PushFPS/issues";
-inline constexpr const char* kReleasesUrl = "https://github.com/DosukaSOL/PushFPS/releases";
-inline constexpr const char* kLatestReleaseApi = "https://api.github.com/repos/DosukaSOL/PushFPS/releases/latest";
-inline constexpr const char* kReleaseTagPathPrefix = "/DosukaSOL/PushFPS/releases/tag/";
+inline constexpr const char* kReleasesUrl = "https://github.com/eumarcodev/PushFPS/releases";
+inline constexpr const char* kLatestReleaseApi = "https://api.github.com/repos/eumarcodev/PushFPS/releases/latest";
+inline constexpr const char* kReleaseTagPathPrefix = "/eumarcodev/PushFPS/releases/tag/";
 
 // Signed updates (ui/UpdateVerify.h): the public half of the key that signs each release's
-// SHA256SUMS.txt in CI (repository secret UPDATE_SIGNING_KEY, scripts/release/publish.sh), RSA-3072,
-// set by the owner on 2026-11-17. A release without a valid signature only opens its page.
+// SHA256SUMS.txt in CI (repository secret UPDATE_SIGNING_KEY, scripts/release/publish.sh), RSA-3072.
+// This is eumarcodev/PushFPS's own key (made 2026-11-29, fingerprint 18d2cf8afdd14cd9): a release of
+// DosukaSOL/PushFPS is signed with another key and is never installed over this build.
+// A release without a valid signature only opens its page.
 inline constexpr const char* kUpdatePublicKeyPem =
     "-----BEGIN PUBLIC KEY-----\n"
-    "MIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEAzde5/JxCb5Lmm9Vn1AO8\n"
-    "+p1catx28QV1oxczwjP/5U7bqEQRMcn2rkQSnaGCoRb8c8WPaKpuB3kxb1iftzxL\n"
-    "c4KXQXhlMaaZhQJdqA4UAxv2Jn9Kt1+Fcr/9xmpX/ysAvzcX5rJp76sMOXxN6824\n"
-    "x/O+6sEzFQg+6/hBzYrh107owbtSYMOlL41NwK2JlhS8BFVzNW+mpL2eqaZfdSdW\n"
-    "+ScEIjvuV0h/4sfsVKFh+TgF1pJ+ScaoPEMub9K51zz9oTXoPk0SyF5+8tBcDf/w\n"
-    "fNvIYmHT3El93rNiBtrSlhMBbtVPoum+ozwy3i8hTKqqNwnueTQT0ckrfTuaK31E\n"
-    "FvbffEOn6NMixTLACR3fUKGLURCYUp6IOgc7SOe9zU8cWz9S3fIcgQJS/zGvJwaZ\n"
-    "V0WtBCCQBFj3+x1AUIid2/BQxFrHivoKlreiQ45eLHSuHnS3P7h17oEz3gEjW9jZ\n"
-    "dcO8aD0TnNU2tDY1OUYPWvFr8yn0iDsEEXmh0Zb98blNAgMBAAE=\n"
+    "MIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEAuy0xuD0CgZ/LURsHGuqN\n"
+    "Cwy1nBCDuyk+nOiZu1k9h0kXXTeEAyEe+OjabPolUMvy/xTNJ+zubA4qFwI51ZCO\n"
+    "ugOdfh8FY1ZIqJcmnioKVlzoA8ADb2MbdKf/hwYoKnQ3ZYVAhJrpxg4/wbXOzEYb\n"
+    "W+4QrX5PTdWWcLZIZE8EzyDEsXy4p7PUUhX0ndSJDqTXHr18rNV6RPkLBPe7rCtn\n"
+    "S88FiETqZX+L3VEBg9BVd8Qbm5qUX6Ropzi9hPdk+yeI8lO/hNRvD5WThlPchBPx\n"
+    "xGz4OUJo9C7J4MzE06cOX0x1ZaWdDP9xmAZTq9avIluGy70bEtUwfU4nPOGGO8JO\n"
+    "+zsY+ILALc7Y0Lg3daTCmJw1jmpTcgUd5DKBqhqa/tzVh26i8LL2fP9SpVgOKYBx\n"
+    "PjYnPXAtPU712dmXR7s0uKknFpRH5bVsonGXjXihjxsbCWKNzqtp4xkX23G8pNb5\n"
+    "fRHXR6/oHOc1PrlJruAzN+WZllfYbemVCxvMWKGb16AbAgMBAAE=\n"
     "-----END PUBLIC KEY-----\n";
-inline constexpr const char* kReleaseDownloadPathPrefix = "/DosukaSOL/PushFPS/releases/download/";
+inline constexpr const char* kReleaseDownloadPathPrefix = "/eumarcodev/PushFPS/releases/download/";
 
 // The project PushFPS is built on; shown in About and the README credits.
 inline constexpr const char* kUpstreamName = "Veyra";
