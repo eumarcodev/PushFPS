@@ -2510,6 +2510,22 @@
     }
    ],
    "needs_hardware": "PresentMon on a real screen: Composed: Flip in a window, Independent Flip full screen"
+  },
+  {
+   "id": "F94",
+   "what": "The live capture timings look back five seconds (engine/PushLiveTiming.h): the capture-timing line's callbackToPresentReturnP95Ms, schedulingWaitP95Ms and gpuReadyP95Ms are the recent seconds, not the last 1200 pairs, which held a start-up transient for 40 s",
+   "guards": [
+    {
+     "file": "tests/unit/PushLiveTimingTests.cpp",
+     "ci": "veyra_push_live_timing_tests",
+     "contains": "5 s after the transient the p95 is the settled value"
+    },
+    {
+     "file": "src/engine/EngineController.cpp",
+     "contains": "TimingWindow liveAges{kPushLiveTimingWindow},liveWaits{kPushLiveTimingWindow},liveReady{kPushLiveTimingWindow};"
+    }
+   ],
+   "needs_hardware": "a capture card and PushFPS's log: per-frame capture-present-sample ages against the capture-timing p95"
   }
  ]
 }
