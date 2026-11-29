@@ -2526,6 +2526,27 @@
     }
    ],
    "needs_hardware": "a capture card and PushFPS's log: per-frame capture-present-sample ages against the capture-timing p95"
+  },
+  {
+   "id": "F95",
+   "what": "A fixed output cap that the frames never pass is no cap (engine/PushCapBinds.h): a 30 FPS game at 2X with a 60 FPS target keeps its media time instead of waiting for the cap grid's phase, and nothing is dropped as over that cap; a cap the frames pass still paces and drops them",
+   "guards": [
+    {
+     "file": "tests/unit/PushCapBindsTests.cpp",
+     "ci": "veyra_push_cap_binds_tests",
+     "contains": "without a binding cap every frame keeps its media time"
+    },
+    {
+     "file": "tests/unit/PushCapBindsTests.cpp",
+     "ci": "veyra_push_cap_binds_tests",
+     "contains": "a binding cap still drops frames to stay at 60 FPS"
+    },
+    {
+     "file": "src/engine/EngineController.cpp",
+     "contains": "if(!pushOutputCapBinds(interval,capInterval))capInterval=0;"
+    }
+   ],
+   "needs_hardware": "a capture card with 30 FPS content, frame generation at 2X and a 60 FPS target: per-frame ages in the verbose log"
   }
  ]
 }

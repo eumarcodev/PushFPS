@@ -18,6 +18,7 @@
 #include "veyra/engine/LivePresentationResetPolicy.h"
 #include "veyra/engine/TimingWindow.h"
 #include "veyra/engine/PushLiveTiming.h"
+#include "veyra/engine/PushCapBinds.h"
 #include "veyra/engine/FrameFlowWindow.h"
 #include "veyra/engine/ProviderSubmissionCounter.h"
 #include "veyra/engine/AutoNrController.h"
@@ -3345,7 +3346,10 @@ void EngineController::run(HWND window,std::wstring path,PlayerOptions options,s
                                 auto due=mediaDeadline;
                                 if(presentationEffective.outputRate==OutputRateMode::Custom){
                                     capInterval=std::max<int64_t>(1,int64_t(10000000.0/presentationEffective.customFps));
-                                    due=std::max(due,cadence.rateDue(optionalNow,capInterval));
+                                    // A cap the frames never pass is no cap (PushCapBinds.h): its grid only
+                                    // held every frame to the phase of the session's first present.
+                                    if(!pushOutputCapBinds(interval,capInterval))capInterval=0;
+                                    else due=std::max(due,cadence.rateDue(optionalNow,capInterval));
                                 }
                                 // The cap selects displayed candidates, never
                                 // changes processing/FG history or media time.
